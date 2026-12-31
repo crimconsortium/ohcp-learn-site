@@ -1,0 +1,19 @@
+"use strict";
+// Shared by every OHCP Learn module.
+window.OHCPLearn=(function(){
+var CERT=".cert{container-type:inline-size;background:#fff;color:#141414;border:1px solid #141414;padding:.5rem;font-family:var(--ohcp-serif,Georgia,serif);text-align:center}.cert>div{border:3px solid #141414;padding:clamp(1.25rem,6cqi,4rem) clamp(1rem,6cqi,4rem)}.cert p{margin:0;line-height:1.45;overflow-wrap:anywhere}.cert .o{font-style:italic;font-size:1.25rem}.cert .k{margin-top:1.25rem;font:600 .8rem/1.4 var(--ohcp-sans,Arial,sans-serif);letter-spacing:.12em;text-transform:uppercase}.cert .n{margin-top:.5rem;font-size:clamp(1.6rem,7cqi,3.25rem);line-height:1.15}.cert .m{margin-top:.35rem;font-size:clamp(1.3rem,4.5cqi,2.1rem);line-height:1.2}.cert .d{margin-top:1rem}.cert .f{margin-top:1.5rem;padding-top:1rem;border-top:1px solid #777;font:.85rem/1.5 var(--ohcp-sans,Arial,sans-serif);color:#444}";
+var RECORD="body{font:1.05rem/1.6 Georgia,serif;margin:0;padding:clamp(1rem,4vw,3rem);color:#141414;background:#fff;overflow-wrap:anywhere}h1,h2{line-height:1.2}h2{border-top:1px solid #777;padding-top:1rem;margin-top:2rem}mark{background:#fff3b8;font-weight:bold}dt{font-weight:bold;margin-top:.6rem}dd{margin:0}.s{color:#555;font-size:.9rem}";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function list(w){return w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]||"";}
+function today(){return new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}
+function cert(c){return '<div class="cert"><div><p class="o">OHCP Learn</p><p class="k">Certificate of completion</p><p class="n" id="cn">'+(esc((c.name||"").trim())||"Name not given")+'</p><p class="k">completed</p><p class="m">'+esc(c.title)+'</p><p class="d">'+esc(c.what)+'</p><p class="d">'+esc(c.on)+'</p><p class="f">Every required step was done. This does not show that the answers were right, or who did the work. It carries no credit, rank or privileges whatsoever. Test version '+c.version+'.</p></div></div>';}
+function certPage(c){return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate: '+esc(c.title)+'</title><style>@page{size:landscape;margin:12mm}body{margin:0;padding:clamp(.75rem,3vw,2.5rem);background:#fff}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media print{body{padding:0}}'+CERT+'</style></head><body><h1>Certificate of completion</h1>'+cert(c)+'</body></html>';}
+function recordPage(title,body,data){return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Record: '+esc(title)+'</title><style>'+RECORD+'</style></head><body><h1>'+esc(title)+'</h1>'+body+'<script type="application/json" id="record">'+JSON.stringify(data,null,1).replace(/</g,"\\u003c")+'<\/script></body></html>';}
+function give(name,html){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},5000);}
+// Saves in this browser when it can; "ok" is false in previews that block storage.
+function store(key,fresh){var o={ok:true};
+ o.load=function(){var S=fresh();try{var j=JSON.parse(localStorage.getItem(key)||"null");if(j&&typeof j==="object")S=Object.assign(S,j);localStorage.setItem(key+":t","1");localStorage.removeItem(key+":t");}catch(e){o.ok=false;}return S;};
+ o.save=function(S){if(o.ok)try{localStorage.setItem(key,JSON.stringify(S));}catch(e){o.ok=false;}};
+ o.clear=function(){try{localStorage.removeItem(key);}catch(e){}};return o;}
+return {CERT:CERT,esc:esc,list:list,today:today,cert:cert,certPage:certPage,recordPage:recordPage,give:give,store:store};
+})();
